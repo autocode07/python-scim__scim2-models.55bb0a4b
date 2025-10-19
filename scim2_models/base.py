@@ -819,8 +819,6 @@ class BaseModel(PydanticBaseModel):
         dump_kwargs = self._prepare_model_dump(
             scim_ctx, attributes, excluded_attributes, **kwargs
         )
-        if scim_ctx:
-            dump_kwargs.setdefault("mode", "json")
         return super().model_dump(*args, **dump_kwargs)
 
     def model_dump_json(
