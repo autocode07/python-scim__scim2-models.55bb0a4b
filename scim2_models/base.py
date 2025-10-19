@@ -647,27 +647,38 @@ class BaseModel(PydanticBaseModel):
 
         '_schema' will later be used by 'get_attribute_urn'.
         """
-        from scim2_models.rfc7643.resource import Resource
-
-        for field_name in self.model_fields:
-            attr_type = self.get_field_root_type(field_name)
-            if not is_complex_attribute(attr_type):
+        # Get the main schema from the model's schemas field
+        main_schema = self.model_fields["schemas"].default[0]
+    
+        # Iterate through all model fields
+        for field_name, field_info in self.model_fields.items():
+            field_value = getattr(self, field_name, None)
+            if field_value is None:
                 continue
-
-            main_schema = (
-                getattr(self, "_schema", None)
-                or self.model_fields["schemas"].default[0]
-            )
-
-            separator = ":" if isinstance(self, Resource) else "."
-            schema = f"{main_schema}{separator}{field_name}"
-
-            if attr_value := getattr(self, field_name):
-                if isinstance(attr_value, list):
-                    for item in attr_value:
-                        item._schema = schema
+            
+            # Get the field's alias for URN construction
+            alias = field_info.serialization_alias or field_name
+        
+            # Construct the full URN - if alias contains ':', it's already a full URN
+            full_urn = alias if ":" in alias else f"{main_schema}:{alias}"
+        
+            # Check if the field is a ComplexAttribute type
+            field_type = self.get_field_root_type(field_name)
+        
+            if is_complex_attribute(field_type):
+                # Handle both single instances and lists
+                if self.get_field_multiplicity(field_name):
+                    # It's a list of ComplexAttribute
+                    if isinstance(field_value, list):
+                        for item in field_value:
+                            if isinstance(item, ComplexAttribute):
+                                item._schema = full_urn
+                                item.mark_with_schema()
                 else:
-                    attr_value._schema = schema
+                    # It's a single ComplexAttribute
+                    if isinstance(field_value, ComplexAttribute):
+                        field_value._schema = full_urn
+                        field_value.mark_with_schema()
 
     @field_serializer("*", mode="wrap")
     def scim_serializer(
