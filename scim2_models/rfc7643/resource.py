@@ -94,19 +94,14 @@ class Extension(BaseModel):
 AnyExtension = TypeVar("AnyExtension", bound="Extension")
 
 
-def extension_serializer(value: Any, handler, info) -> Optional[dict[str, Any]]:
+def extension_serializer(value: Any, handler, info) ->Optional[dict[str, Any]]:
     """Exclude the Resource attributes from the extension dump.
 
     For instance, attributes 'meta', 'id' or 'schemas' should not be
     dumped when the model is used as an extension for another model.
     """
-    partial_result = handler(value, info)
-    result = {
-        attr_name: value
-        for attr_name, value in partial_result.items()
-        if attr_name not in Resource.model_fields
-    }
-    return result or None
+    """TODO: Implement this function"""
+    pass
 
 
 class ResourceMetaclass(BaseModelType):

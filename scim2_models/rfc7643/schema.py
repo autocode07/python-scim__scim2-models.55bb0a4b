@@ -247,9 +247,8 @@ class Attribute(ComplexAttribute):
 
     def __getitem__(self, name):
         """Find an attribute by its name."""
-        if attribute := self.get_attribute(name):
-            return attribute
-        raise KeyError(f"This attribute has no '{name}' sub-attribute")
+        """TODO: Implement this function"""
+        pass
 
 
 class Schema(Resource):
